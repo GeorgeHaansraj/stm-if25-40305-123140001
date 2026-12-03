@@ -122,9 +122,7 @@ class ClassicShoulderTracker:
             displacements[name] = displacement
             self._draw_roi(annotated, name, roi, self._points[name])
 
-        available = [
-            value for value in displacements.values() if value is not None
-        ]
+        available = [value for value in displacements.values() if value is not None]
         movement = float(np.mean(available)) if available else None
         measured_at = time() if timestamp is None else float(timestamp)
         self._draw_measurement(annotated, movement, measured_at)
