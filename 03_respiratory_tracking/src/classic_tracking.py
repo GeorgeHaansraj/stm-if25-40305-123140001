@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 from time import time
 
@@ -39,12 +40,13 @@ class ClassicShoulderTracker:
             "left": None,
             "right": None,
         }
-        self.history: list[tuple[float, float | None]] = []
+        self.history: deque[tuple[float, float | None]] = deque(maxlen=3600)
 
     def reset(self) -> None:
         """Clear tracking state before starting a new video stream."""
         self._previous_gray = None
         self._points = {"left": None, "right": None}
+        self.history.clear()
 
     def process_frame(
         self, frame: NDArray[np.uint8], timestamp: float | None = None

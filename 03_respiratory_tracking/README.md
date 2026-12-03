@@ -1,6 +1,6 @@
 # Respiratory Shoulder Tracking
 
-Aplikasi Streamlit untuk melacak gerakan bahu dari webcam menggunakan Lucas-Kanade Optical Flow (Metode A) atau MediaPipe Pose Landmarker (Metode B). Sampel sinyal direkam otomatis ke CSV dengan kolom `timestamp_seconds,signal`.
+Aplikasi Streamlit untuk melacak gerakan bahu dari webcam menggunakan Lucas-Kanade Optical Flow (Metode A) atau MediaPipe Pose Landmarker (Metode B). Dashboard menampilkan video ber-overlay, grafik P0/P1/P2, status pengumpulan data, dan estimasi laju pernapasan setelah sinyal cukup panjang dan stabil. Sampel sinyal direkam otomatis ke CSV dengan kolom `timestamp_seconds,signal`.
 
 ## Menjalankan aplikasi
 
@@ -10,12 +10,14 @@ Jalankan dari folder proyek:
 streamlit run app.py
 ```
 
-Pilih metode di halaman aplikasi, izinkan akses kamera, lalu mulai streaming. Hentikan streaming untuk mengakhiri sesi. CSV ditulis per frame, termasuk baris dengan `signal` kosong ketika tracking tidak valid:
+Pilih metode di halaman aplikasi, izinkan akses kamera, lalu mulai streaming. Hentikan streaming untuk mengakhiri sesi. Tombol reset membersihkan buffer live pada sesi pengguna saat ini tanpa menghapus CSV. CSV ditulis per frame, termasuk baris dengan `signal` kosong ketika tracking tidak valid:
 
 - Metode A: `recordings/classic/rekaman_webcam.csv`
 - Metode B: `recordings/pose/rekaman_webcam.csv`
 
 File dipisahkan per metode agar sinyal perpindahan piksel Metode A tidak tercampur dengan sinyal ternormalisasi Metode B. Sesi baru ditambahkan ke file metode yang sama.
+
+Buffer grafik dibatasi untuk menjaga penggunaan memori, dan pertukaran data antara callback `streamlit-webrtc` dan antarmuka dilindungi lock. Estimasi BPM memakai puncak dari P2, dengan rentang awal 6–42 BPM dan minimal tiga interval antarpuncak yang valid. Filter P2 mengecualikan 10 detik di setiap ujung segmen; pengumpulan sekitar 60 detik kontinu membantu menyediakan tiga interval pada batas 6 BPM setelah efek tepi filter. Estimasi ditahan bila variasi interval terlalu besar. Nilai ini bersifat eksperimental, bukan pengukuran klinis.
 
 ## Preprocessing sinyal
 
@@ -45,7 +47,7 @@ Rekaman berisi 1.084 baris dengan 1.084 sinyal valid. Durasi timestamp keseluruh
 
 RMS perubahan antar-sampel dihitung pada 616 sampel valid yang sama: turun 39,9% pada P1 dan 43,9% pada P2 dibanding P0. Rasio daya luar/dalam passband dihitung dengan Welch pada rentang 0,1–0,7 Hz; P2 menurunkannya sekitar 80,3% dibanding P0, sementara puncak spektrum dalam passband tetap di 0,2152 Hz. Ini menunjukkan variasi cepat berkurang tanpa menghilangkan komponen periodik dominan pada rekaman ini.
 
-Hasil tersebut mengukur kestabilan dan kandungan frekuensi sinyal tracking, bukan ground truth napas. Karena itu puncak spektrum belum dianggap sebagai laju napas terverifikasi; deteksi napas belum termasuk tahap ini.
+Hasil tersebut mengukur kestabilan dan kandungan frekuensi sinyal tracking, bukan ground truth napas. Dashboard kini menampilkan estimasi BPM berbasis puncak P2 ketika kualitas sinyal mencukupi, tetapi angka tersebut belum divalidasi terhadap ground truth pernapasan dan tidak dianggap sebagai laju napas terverifikasi.
 
 Untuk membuat grafik ulang:
 

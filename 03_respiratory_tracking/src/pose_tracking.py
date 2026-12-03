@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic_ns
@@ -62,7 +63,7 @@ class PoseShoulderTracker:
         )
         self._landmarker = vision.PoseLandmarker.create_from_options(options)
         self._last_timestamp_ms: int | None = None
-        self.history: list[tuple[int, float | None]] = []
+        self.history: deque[tuple[int, float | None]] = deque(maxlen=3600)
 
     def close(self) -> None:
         """Release the MediaPipe task resources."""
