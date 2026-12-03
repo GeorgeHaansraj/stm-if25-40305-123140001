@@ -17,7 +17,7 @@ Pilih metode di halaman aplikasi, izinkan akses kamera, lalu mulai streaming. He
 
 File dipisahkan per metode agar sinyal perpindahan piksel Metode A tidak tercampur dengan sinyal ternormalisasi Metode B. Sesi baru ditambahkan ke file metode yang sama.
 
-Buffer grafik dibatasi untuk menjaga penggunaan memori, dan pertukaran data antara callback `streamlit-webrtc` dan antarmuka dilindungi lock. Estimasi BPM memakai puncak dari P2, dengan rentang awal 6–42 BPM dan minimal tiga interval antarpuncak yang valid. Filter P2 mengecualikan 10 detik di setiap ujung segmen; pengumpulan sekitar 60 detik kontinu membantu menyediakan tiga interval pada batas 6 BPM setelah efek tepi filter. Estimasi ditahan bila variasi interval terlalu besar. Nilai ini bersifat eksperimental, bukan pengukuran klinis.
+Buffer grafik dibatasi untuk menjaga penggunaan memori, dan pertukaran data antara callback `streamlit-webrtc` dan antarmuka dilindungi lock. Estimasi laju napas memakai puncak dari P2, dengan rentang awal 6–42 napas/menit dan minimal tiga interval antarpuncak yang valid. Filter P2 mengecualikan 10 detik di setiap ujung segmen; pengumpulan sekitar 60 detik kontinu membantu menyediakan tiga interval pada batas 6 napas/menit setelah efek tepi filter. Estimasi ditahan bila variasi interval terlalu besar. Nilai ini bersifat eksperimental, bukan pengukuran klinis.
 
 ## Preprocessing sinyal
 
@@ -47,7 +47,7 @@ Rekaman berisi 1.084 baris dengan 1.084 sinyal valid. Durasi timestamp keseluruh
 
 RMS perubahan antar-sampel dihitung pada 616 sampel valid yang sama: turun 39,9% pada P1 dan 43,9% pada P2 dibanding P0. Rasio daya luar/dalam passband dihitung dengan Welch pada rentang 0,1–0,7 Hz; P2 menurunkannya sekitar 80,3% dibanding P0, sementara puncak spektrum dalam passband tetap di 0,2152 Hz. Ini menunjukkan variasi cepat berkurang tanpa menghilangkan komponen periodik dominan pada rekaman ini.
 
-Hasil tersebut mengukur kestabilan dan kandungan frekuensi sinyal tracking, bukan ground truth napas. Dashboard kini menampilkan estimasi BPM berbasis puncak P2 ketika kualitas sinyal mencukupi, tetapi angka tersebut belum divalidasi terhadap ground truth pernapasan dan tidak dianggap sebagai laju napas terverifikasi.
+Hasil tersebut mengukur kestabilan dan kandungan frekuensi sinyal tracking, bukan ground truth napas. Dashboard kini menampilkan estimasi napas/menit berbasis puncak P2 ketika kualitas sinyal mencukupi, tetapi angka tersebut belum divalidasi terhadap ground truth pernapasan dan tidak dianggap sebagai laju napas terverifikasi.
 
 Untuk membuat grafik ulang:
 
@@ -105,7 +105,7 @@ Tes otomatis memberi sinyal sinus buatan dengan timestamp yang diberi jitter, la
 | 15 | 36 | 36,00 | 0,002 |
 
 Error simulasi di atas membandingkan hasil kode dengan frekuensi sinyal buatan yang diketahui; jangan menyamakannya dengan MAE pada orang. Gap timestamp panjang diperlakukan sebagai segmen baru, bukan napas berkelanjutan.
-MAE pada enam pasangan simulasi adalah 0,000586 BPM (maksimum 0,002305 BPM); angka ini hanya mengukur galat algoritme pada sinyal sintetis.
+MAE pada enam pasangan simulasi adalah 0,000586 napas/menit (maksimum 0,002305 napas/menit); angka ini hanya mengukur galat algoritme pada sinyal sintetis.
 
 | Skenario webcam | Status |
 |---|---|

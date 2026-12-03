@@ -230,7 +230,9 @@ def _render_live_dashboard(
         with st.container(border=True):
             st.metric(
                 "LAJU PERNAPASAN",
-                f"{estimate.bpm:.1f} BPM" if estimate and estimate.bpm else "—",
+                f"{estimate.bpm:.1f} napas/menit"
+                if estimate and estimate.bpm
+                else "—",
                 help="Estimasi eksploratif dari puncak P2; bukan alat diagnosis medis.",
             )
             st.caption(
@@ -250,7 +252,7 @@ def _render_live_dashboard(
         with st.container(border=True):
             st.metric("DURASI KONTINU", f"{latest_duration:.1f} dtk")
             st.caption(
-                "BPM menunggu cukup data kontinu dan stabil."
+                "Estimasi napas/menit menunggu cukup data kontinu dan stabil."
                 if is_streaming
                 else "Mulai webcam untuk mengumpulkan data."
             )
@@ -299,7 +301,9 @@ def _render_live_dashboard(
             f"{processed.p2_status}"
         )
         if processed.p2 is not None and estimate is None:
-            st.caption("Estimasi BPM belum tersedia; kumpulkan sinyal P2 lebih lama.")
+            st.caption(
+                "Estimasi napas/menit belum tersedia; kumpulkan sinyal P2 lebih lama."
+            )
 
     relative_csv_path = csv_path.relative_to(ROOT)
     st.caption(
@@ -396,9 +400,9 @@ def main() -> None:
                akan ditampilkan pada video.
             4. Tunggu sinyal terkumpul. Grafik menampilkan P0 mentah, P1 detrend
                dan smoothing, serta P2 band-pass 0,1–0,7 Hz.
-            5. BPM hanya ditampilkan setelah tersedia beberapa siklus yang cukup
-               stabil. Gerakan tubuh atau hasil webcam yang buruk dapat membuat
-               estimasi tidak akurat; angka ini bukan diagnosis medis.
+            5. Napas/menit hanya ditampilkan setelah tersedia beberapa siklus yang
+               cukup stabil. Gerakan tubuh atau hasil webcam yang buruk dapat
+               membuat estimasi tidak akurat; angka ini bukan diagnosis medis.
             6. Hentikan stream dengan **STOP**. CSV tetap tersimpan; tombol reset
                hanya menghapus pengukuran live saat ini.
             """
