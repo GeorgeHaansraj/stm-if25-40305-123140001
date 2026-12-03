@@ -191,19 +191,24 @@ class WebcamTrackingProcessor(VideoProcessorBase):
 
 def _latest_valid_duration(samples: list[tuple[float, float | None]]) -> float:
     segment_start: float | None = None
-    previous_timestamp: float | None = None
+    last_valid_timestamp: float | None = None
     for timestamp, signal in samples:
         if signal is None:
-            segment_start = None
-            previous_timestamp = None
-        elif previous_timestamp is None or timestamp - previous_timestamp > 0.5:
+            continue
+        if (
+            last_valid_timestamp is None
+            or timestamp - last_valid_timestamp > 0.5
+            or timestamp < last_valid_timestamp
+        ):
             segment_start = timestamp
-            previous_timestamp = timestamp
-        else:
-            previous_timestamp = timestamp
-    if segment_start is None or previous_timestamp is None:
+        last_valid_timestamp = timestamp
+    if (
+        segment_start is None
+        or last_valid_timestamp is None
+        or samples[-1][0] - last_valid_timestamp > 0.5
+    ):
         return 0.0
-    return max(0.0, previous_timestamp - segment_start)
+    return max(0.0, last_valid_timestamp - segment_start)
 
 
 def _render_live_dashboard(
