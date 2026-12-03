@@ -61,3 +61,62 @@ plot_preprocessing_comparison(
     title="Method B — actual webcam recording (P0 / P1 / P2)",
 )
 ```
+
+## Validasi estimasi dan ketahanan
+
+### Akurasi terhadap hitungan manual
+
+Hitung satu siklus setiap kali dada/bahu menyelesaikan satu gerakan napas selama 60 detik. Lakukan beberapa ulangan pada kondisi pelan, normal, dan relatif cepat yang nyaman; untuk setiap ulangan, catat hitungan manual dan hasil aplikasi Metode A serta Metode B pada interval yang sama. Rekaman yang tersedia saat ini hanya mencakup Metode B dan tidak diberi label kondisi atau hitungan manual. Karena itu error absolut dan MAE terhadap manusia belum dapat dihitung, dan tabel ini sengaja tidak diisi dengan angka perkiraan.
+
+| Kondisi | Manual (napas/menit) | LK | Error LK | Pose | Error Pose |
+|---|---:|---:|---:|---:|---:|
+| Pelan | Belum diukur | Belum direkam | N/A | Belum direkam | N/A |
+| Normal | Belum diukur | Belum direkam | N/A | Belum direkam | N/A |
+| Relatif cepat | Belum diukur | Belum direkam | N/A | Belum direkam | N/A |
+
+`Error = |RR_aplikasi - RR_manual|`; hitung MAE dari semua ulangan yang memiliki pasangan manual dan aplikasi. Jangan mencampurkan percobaan atau durasi yang berbeda.
+
+### Perbandingan preprocessing pada rekaman yang tersedia
+
+Estimasi berikut dihitung dari satu rekaman Metode B yang sudah ada (1.084 sampel, dua segmen kontinu). Kondisi napas dan hitungan manualnya tidak diketahui, jadi angka RR di bawah adalah kandidat sinyal, bukan akurasi terhadap manusia.
+
+| Metode | Sinyal | Hasil RR (napas/menit) | Error terhadap manual |
+|---|---|---:|---:|
+| LK | P0 raw | Belum stabil; estimasi ditahan | N/A |
+| LK | P1 detrend + smoothing | Tidak ada rekaman Metode A | N/A |
+| LK | P2 detrend + band-pass | Tidak ada rekaman Metode A | N/A |
+| Pose | P0 raw | Tidak stabil; variabilitas interval 0,441 | N/A |
+| Pose | P1 detrend + smoothing | 13,95 | N/A |
+| Pose | P2 detrend + band-pass | 14,11 | N/A |
+
+Pada rekaman Pose ini, P2 lebih stabil daripada P0 dan sedikit lebih stabil daripada P1 menurut variabilitas interval antarpuncak (P0 ditahan, P1 0,151, P2 0,116). Ini belum membuktikan P2 paling akurat terhadap laju napas sebenarnya karena tidak ada referensi manual.
+
+### Ketahanan timestamp/FPS
+
+Tes otomatis memberi sinyal sinus buatan dengan timestamp yang diberi jitter, lalu menjalankan resampling, preprocessing, dan estimasi yang sama. Ini memverifikasi jalur hitung pada FPS rendah; ini **bukan** tes kamera, pencahayaan, tubuh, ataupun pernapasan manusia.
+
+| FPS simulasi | Target buatan | Hasil estimasi | Error algoritme |
+|---:|---:|---:|---:|
+| 10 | 12 | 12,00 | <0,001 |
+| 10 | 24 | 24,00 | <0,001 |
+| 10 | 36 | 36,00 | <0,001 |
+| 15 | 12 | 12,00 | <0,001 |
+| 15 | 24 | 24,00 | <0,001 |
+| 15 | 36 | 36,00 | 0,002 |
+
+Error simulasi di atas membandingkan hasil kode dengan frekuensi sinyal buatan yang diketahui; jangan menyamakannya dengan MAE pada orang. Gap timestamp panjang diperlakukan sebagai segmen baru, bukan napas berkelanjutan.
+MAE pada enam pasangan simulasi adalah 0,000586 BPM (maksimum 0,002305 BPM); angka ini hanya mengukur galat algoritme pada sinyal sintetis.
+
+| Skenario webcam | Status |
+|---|---|
+| Cahaya terang/redup | Belum diuji pada webcam fisik |
+| Posisi lebih jauh | Belum diuji pada webcam fisik |
+| Orang berbeda | Belum diuji |
+| Gerakan badan kecil | Belum diuji pada webcam fisik |
+| FPS fisik 10–15 | Belum diuji; baru diuji dengan timestamp simulasi |
+
+Jalankan tes otomatis dengan:
+
+```powershell
+python -m unittest discover -s tests -v
+```

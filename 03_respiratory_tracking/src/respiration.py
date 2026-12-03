@@ -10,6 +10,9 @@ from numpy.typing import NDArray
 from scipy.signal import find_peaks
 
 
+_MAX_SAMPLE_GAP_SECONDS = 0.5
+
+
 @dataclass(frozen=True)
 class RespirationEstimate:
     """Peak-interval respiratory-rate estimate and its quality status."""
@@ -56,7 +59,7 @@ def estimate_respiratory_rate(
         raise ValueError("max_interval_variability must be finite and positive")
 
     valid = np.isfinite(times) & np.isfinite(values)
-    segments = _finite_segments(valid)
+    segments = _finite_timestamp_segments(times, valid)
     if not segments:
         return _unavailable("Menunggu sinyal valid.")
 
@@ -162,11 +165,18 @@ def estimate_respiratory_rate(
     )
 
 
-def _finite_segments(mask: NDArray[np.bool_]) -> list[tuple[int, int]]:
+def _finite_timestamp_segments(
+    timestamps: NDArray[np.float64], mask: NDArray[np.bool_]
+) -> list[tuple[int, int]]:
     indices = np.flatnonzero(mask)
     if indices.size == 0:
         return []
-    boundaries = np.flatnonzero(np.diff(indices) > 1) + 1
+    gaps = np.diff(timestamps[indices])
+    boundaries = np.flatnonzero(
+        (np.diff(indices) > 1)
+        | (gaps < 0.0)
+        | (gaps > _MAX_SAMPLE_GAP_SECONDS)
+    ) + 1
     return [
         (int(segment[0]), int(segment[-1]) + 1)
         for segment in np.split(indices, boundaries)
